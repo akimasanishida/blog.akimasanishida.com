@@ -27,6 +27,7 @@ overrides:
   # express（@opennextjs/aws 経由）の body-parser を脆弱版から引き上げる。
   body-parser@2: '^2.4.0'
   # @opennextjs/aws → @node-minify/terser が terser を脆弱版で完全固定しているため上書き。
+  # TODO: @node-minify/terser が terser 5.51.3 以上を許容したら削除する。
   terser: '^5.51.3'
   # rehype-katex が katex@^0.16 を要求するため、直接依存と同じ修正版に揃える。
   # TODO: rehype-katex が katex 0.18.2 以上を許容したら削除する。
