@@ -1,0 +1,11 @@
+# GitHub Actions のバージョン更新を Dependabot に任せる（Node ランタイム廃止等の追従漏れ防止）。
+# npm 依存はセキュリティアラート対応のみで運用しているため、ここでは対象にしない。
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]
