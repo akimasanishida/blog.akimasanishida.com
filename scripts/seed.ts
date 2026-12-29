@@ -276,6 +276,22 @@ async function seedUsers() {
   return insertedUsers;
 }
 
+// ログイン試行の記録。/admin/logins で直近を表示する（モックは投入しない）。
+async function createLoginEvents() {
+  await sql`
+    CREATE TABLE IF NOT EXISTS login_events (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      email VARCHAR(255) NOT NULL,
+      ip VARCHAR(64),
+      country VARCHAR(8),
+      user_agent TEXT,
+      success BOOLEAN NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `;
+  await sql`CREATE INDEX IF NOT EXISTS idx_login_events_created_at ON login_events(created_at DESC)`;
+}
+
 async function main() {
   console.log("Seeding database...");
   try {
@@ -283,6 +299,8 @@ async function main() {
     console.log({ message: "Database seeded successfully", result });
     const userResult = await seedUsers();
     console.log({ message: "Users seeded successfully", userResult });
+    await createLoginEvents();
+    console.log({ message: "login_events table is ready" });
   } catch (error) {
     console.error({ error });
   } finally {

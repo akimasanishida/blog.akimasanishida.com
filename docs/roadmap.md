@@ -38,4 +38,5 @@
 | --- | --- | --- |
 | テスト未整備 | テストフレームワーク無し。CI は `pnpm lint` のみ（型チェック・テスト無し）。 | [`../.github/workflows/check.yaml`](../.github/workflows/check.yaml) |
 | next-auth beta | v5 beta に固定。破壊的変更に注意。 | [auth.md](./auth.md) |
+| ログインのレート制限無し | 総当たり対策（レート制限・ロックアウト・Turnstile 等）が無い。失敗試行も `login_events` に 1 行ずつ残るため、90 日の保存期間内は外部から行を増やせる。 | [auth.md](./auth.md) |
 | スキーマ SoT | DDL が `scripts/seed.ts` の `CREATE TABLE IF NOT EXISTS` 依存。マイグレーション機構へ移行検討。 | [decisions/0003](./decisions/0003-schema-sot-and-migration.md) |
