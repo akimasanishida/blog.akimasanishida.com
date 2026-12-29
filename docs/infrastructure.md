@@ -6,7 +6,7 @@
 
 | 要素 | 本番採用 | 用途 |
 | --- | --- | --- |
-| PostgreSQL | [Neon](https://neon.com/) | posts / users の永続化。Workers からは [Hyperdrive](https://developers.cloudflare.com/hyperdrive/) 経由で接続（[`../lib/db.ts`](../lib/db.ts)）。直結時のみ SSL 必須 |
+| PostgreSQL | [Neon](https://neon.com/) | posts / users / login_events の永続化。Workers からは [Hyperdrive](https://developers.cloudflare.com/hyperdrive/) 経由で接続（[`../lib/db.ts`](../lib/db.ts)）。直結時のみ SSL 必須 |
 | S3 互換ストレージ | [Cloudflare R2](https://developers.cloudflare.com/r2/) | 記事内メディア（画像・動画・音声、`media/` prefix）。`@aws-sdk/client-s3` で操作。管理は `/admin/media`（[routing.md](./routing.md)）。**公開閲覧**はカスタムドメイン `cdn.blog.akimasanishida.com` 経由（`NEXT_PUBLIC_STORAGE_PUBLIC_URL`） |
 | ホスティング | [Cloudflare Workers](https://developers.cloudflare.com/workers/) + [OpenNext](https://opennext.js.org/cloudflare)（`@opennextjs/cloudflare`） | Next.js のデプロイ。設定は [`../wrangler.jsonc`](../wrangler.jsonc) / [`../open-next.config.ts`](../open-next.config.ts) |
 
