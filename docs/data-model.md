@@ -7,6 +7,7 @@
 
 - **posts**: アプリ型 [`types/posts.ts`](../types/posts.ts) / DDL [`scripts/seed.ts`](../scripts/seed.ts)（`CREATE TABLE posts`）
 - **users**: アプリ型 [`types/users.ts`](../types/users.ts) / DDL [`scripts/seed.ts`](../scripts/seed.ts)（`CREATE TABLE users`）
+- **login_events**: ログイン試行の記録。アプリ型 [`types/login-events.ts`](../types/login-events.ts) / DDL [`scripts/seed.ts`](../scripts/seed.ts)（`CREATE TABLE login_events`）。挙動は [auth.md](./auth.md)
 
 ## メディア（DB 外）
 
@@ -31,6 +32,11 @@ posts の読み取り・書き込みは [`lib/data.ts`](../lib/data.ts) に集�
 経由し、各アクションは [`auth.ts`](../auth.ts) の `auth()` で多層防御する。slug 一意制約違反（23505）は
 アクション側で文言化する。ユーザー取得は認証時のみ（`auth.ts` の `getUser`）。詳細は [auth.md](./auth.md)。
 
+ログイン履歴も [`lib/data.ts`](../lib/data.ts) に置く:
+
+- `recordLoginEvent` — 試行の記録と、保存期間を過ぎた行の削除
+- `fetchRecentLoginEvents(limit)` — 直近の履歴（`/admin/logins`）
+
 ## インデックス設計の根拠
 
 DDL は [`scripts/seed.ts`](../scripts/seed.ts)。各インデックスの**意図**:
@@ -39,6 +45,7 @@ DDL は [`scripts/seed.ts`](../scripts/seed.ts)。各インデックスの**意�
 - `(is_public, published_at DESC)` の **複合**インデックス: 公開/非公開を区別しつつ、公開日時順の一覧・バックナンバー表示を高速化。
 - `updated_at DESC` インデックス: 管理画面の更新日時順ソート用。
 - `category` インデックス: カテゴリー別記事一覧用（🚧 機能は未実装、[roadmap.md](./roadmap.md)）。
+- login_events の `created_at DESC` インデックス: 直近履歴の取得と、保存期間を過ぎた行の削除用。
 
 ## 並び順のフォールバック設計
 

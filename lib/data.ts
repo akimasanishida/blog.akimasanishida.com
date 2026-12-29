@@ -1,5 +1,6 @@
 import { cache } from "react";
 import type { Post } from "@/types/posts";
+import type { LoginEvent } from "@/types/login-events";
 import { getSql } from "./db";
 
 // generateMetadata と Page で同一リクエスト中に二重に呼ばれるため、
@@ -192,4 +193,43 @@ export async function setPostPublic(
         END
     WHERE id = ${id}
   `;
+}
+
+// --- ログイン履歴（login_events） -------------------------------------------
+
+// ログイン試行を記録し、保存期間（90 日）を過ぎた行を削除する。
+// 呼び出し側（auth.ts）は best-effort で呼ぶ（失敗してもログインは通す）。
+export async function recordLoginEvent(input: {
+  email: string;
+  ip: string | null;
+  country: string | null;
+  userAgent: string | null;
+  success: boolean;
+}): Promise<void> {
+  const sql = getSql();
+  await sql`
+    INSERT INTO login_events (email, ip, country, user_agent, success)
+    VALUES (${input.email}, ${input.ip}, ${input.country}, ${input.userAgent}, ${input.success})
+  `;
+  await sql`
+    DELETE FROM login_events WHERE created_at < NOW() - INTERVAL '90 days'
+  `;
+}
+
+// 直近のログイン履歴（新しい順）。
+export async function fetchRecentLoginEvents(
+  limit: number = 20,
+): Promise<LoginEvent[]> {
+  const sql = getSql();
+  try {
+    return await sql<LoginEvent[]>`
+      SELECT id, email, ip, country, user_agent, success, created_at
+      FROM login_events
+      ORDER BY created_at DESC
+      LIMIT ${limit}
+    `;
+  } catch (error) {
+    console.error("Error fetching login events:", error);
+    throw new Error("Failed to fetch login events");
+  }
 }
