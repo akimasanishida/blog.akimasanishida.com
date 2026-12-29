@@ -32,6 +32,21 @@ describe("summarizeUserAgent", () => {
     expect(summarizeUserAgent(ua)).toBe("Firefox / Windows");
   });
 
+  it.each([
+    ["CriOS/120.0.0.0", "Chrome / iOS"],
+    ["FxiOS/121.0", "Firefox / iOS"],
+    ["EdgiOS/120.0.0.0", "Edge / iOS"],
+  ])("iOS 版の %s は Safari と誤判定しない", (token, expected) => {
+    const ua = `Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ${token} Mobile/15E148 Safari/604.1`;
+    expect(summarizeUserAgent(ua)).toBe(expected);
+  });
+
+  it("Edge on Android", () => {
+    const ua =
+      "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 EdgA/120.0.0.0";
+    expect(summarizeUserAgent(ua)).toBe("Edge / Android");
+  });
+
   it("欠落・空文字は不明", () => {
     expect(summarizeUserAgent(undefined)).toBe("不明");
     expect(summarizeUserAgent(null)).toBe("不明");

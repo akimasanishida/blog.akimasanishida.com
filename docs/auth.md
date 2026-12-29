@@ -40,7 +40,6 @@
 ## 注意・既知の負債
 
 - ログインにレート制限・ロックアウトが無い。ログイン履歴は可視化であり、総当たり対策ではない（[roadmap.md](./roadmap.md)）。
-
 - next-auth は **v5 beta** に固定（破壊的変更に注意）。
 - 認証関連の DB アクセスは [`auth.ts`](../auth.ts) 内に直書き（`getUser`）。テスト未整備。
 - シードの初期管理者は `admin@example.com` / `password`（[`scripts/seed.ts`](../scripts/seed.ts)、開発用）。本番では必ず変更すること。

@@ -7,7 +7,8 @@ function detectOS(ua: string): string | null {
   if (/iPhone|iPad|iPod/.test(ua)) return "iOS";
   if (/Android/.test(ua)) return "Android";
   if (/Windows/.test(ua)) return "Windows";
-  // Mac 判定は iOS を除外した後に行う（iPad は Mac 相当の UA を出すことがあるため）。
+  // Mac 判定は iOS を除外した後に行う（iPhone の UA に "like Mac OS X" が含まれるため）。
+  // デスクトップ表示の iPad は Mac と同じ UA を出すため区別できず、macOS になる。
   if (/Macintosh|Mac OS X/.test(ua)) return "macOS";
   if (/Linux/.test(ua)) return "Linux";
   return null;
@@ -15,10 +16,10 @@ function detectOS(ua: string): string | null {
 
 function detectBrowser(ua: string): string | null {
   // Edge/Chrome は他の派生を含むため、限定的なものから順に判定する。
-  if (/Edg\//.test(ua)) return "Edge";
+  if (/Edg(A|iOS)?\//.test(ua)) return "Edge";
   if (/OPR\/|Opera/.test(ua)) return "Opera";
-  if (/Firefox\//.test(ua)) return "Firefox";
-  if (/Chrome\//.test(ua) && !/Chromium/.test(ua)) return "Chrome";
+  if (/(Firefox|FxiOS)\//.test(ua)) return "Firefox";
+  if (/(Chrome|CriOS)\//.test(ua) && !/Chromium/.test(ua)) return "Chrome";
   if (/Chromium/.test(ua)) return "Chromium";
   // Safari は Chrome/Chromium を除外した後（Chrome の UA にも Safari が含まれるため）。
   if (/Safari\//.test(ua)) return "Safari";
